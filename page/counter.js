@@ -1,10 +1,15 @@
 import { createWidget, widget, align, prop } from '@zos/ui'
 import { px } from '@zos/utils'
-import { getState, subscribe } from '../lib/counter-state'
+import { onKey, offKey, KEY_SELECT, KEY_EVENT_CLICK } from '@zos/interaction'
+import { Vibrator, VIBRATOR_SCENE_SHORT_LIGHT } from '@zos/sensor'
+import { getState, setState, subscribe } from '../lib/counter-state'
 
 Page({
   build() {
     const s = getState()
+
+    this.vibrator = new Vibrator()
+    this.vibrator.setMode(VIBRATOR_SCENE_SHORT_LIGHT)
 
     // Safe area: the top text sits at y=64, where the circle is ~300px wide.
     this.nameText = createWidget(widget.TEXT, {
@@ -44,6 +49,25 @@ Page({
     })
 
     this.unsubscribe = subscribe((next) => this.render(next))
+
+    // Only the side button counts. Returning true skips the system default.
+    // Screen taps are not handled anywhere, so they never change the count.
+    onKey({
+      callback: (key, keyEvent) => {
+        if (key === KEY_SELECT && keyEvent === KEY_EVENT_CLICK) {
+          this.increment()
+          return true
+        }
+        return false
+      }
+    })
+  },
+
+  increment() {
+    setState({ count: getState().count + 1 })
+    // Stop first so a previous pulse never blocks the next one.
+    this.vibrator.stop()
+    this.vibrator.start()
   },
 
   render(s) {
@@ -53,6 +77,8 @@ Page({
   },
 
   onDestroy() {
+    offKey()
+    if (this.vibrator) this.vibrator.stop()
     if (this.unsubscribe) this.unsubscribe()
   }
 })
