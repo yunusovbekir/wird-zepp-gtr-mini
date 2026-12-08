@@ -1,12 +1,22 @@
 import { createWidget, widget, align, prop } from '@zos/ui'
 import { px } from '@zos/utils'
-import { onKey, offKey, KEY_SELECT, KEY_EVENT_CLICK } from '@zos/interaction'
+import {
+  onKey,
+  offKey,
+  KEY_SELECT,
+  KEY_EVENT_PRESS,
+  KEY_EVENT_RELEASE
+} from '@zos/interaction'
 import {
   Vibrator,
   VIBRATOR_SCENE_SHORT_LIGHT,
-  VIBRATOR_SCENE_DURATION
+  VIBRATOR_SCENE_DURATION,
+  VIBRATOR_SCENE_NOTIFICATION
 } from '@zos/sensor'
 import { getState, setState, subscribe } from '../lib/counter-state'
+
+// How long the side button must be held to reset the count (milliseconds).
+const RESET_HOLD_MS = 3000
 
 const COLOR_DEFAULT = 0xffffff
 const COLOR_REACHED = 0x4caf50
@@ -63,15 +73,52 @@ Page({
 
     // Only the side button counts. Returning true skips the system default.
     // Screen taps are not handled anywhere, so they never change the count.
+    // The hold is built from PRESS + RELEASE and a timer, because the docs
+    // give no fixed time for KEY_EVENT_LONG_PRESS.
+    this.holdTimer = null
+    this.resetDone = false
     onKey({
       callback: (key, keyEvent) => {
-        if (key === KEY_SELECT && keyEvent === KEY_EVENT_CLICK) {
-          this.increment()
-          return true
+        if (key !== KEY_SELECT) return false
+        if (keyEvent === KEY_EVENT_PRESS) {
+          this.onButtonDown()
+        } else if (keyEvent === KEY_EVENT_RELEASE) {
+          this.onButtonUp()
         }
-        return false
+        return true
       }
     })
+  },
+
+  onButtonDown() {
+    this.clearHoldTimer()
+    this.resetDone = false
+    this.holdTimer = setTimeout(() => {
+      this.holdTimer = null
+      this.resetDone = true
+      this.reset()
+    }, RESET_HOLD_MS)
+  },
+
+  onButtonUp() {
+    this.clearHoldTimer()
+    // A short press counts on release. After a reset, the release does not.
+    if (!this.resetDone) this.increment()
+    this.resetDone = false
+  },
+
+  clearHoldTimer() {
+    if (this.holdTimer !== null) {
+      clearTimeout(this.holdTimer)
+      this.holdTimer = null
+    }
+  },
+
+  vibrate(mode) {
+    // Stop first so a previous pulse never blocks the next one.
+    this.vibrator.stop()
+    this.vibrator.setMode(mode)
+    this.vibrator.start()
   },
 
   increment() {
@@ -80,12 +127,15 @@ Page({
     setState({ count: next })
     // Long pulse only on the exact press that reaches the target.
     // Counting continues past it, so later presses are short again.
-    // Stop first so a previous pulse never blocks the next one.
-    this.vibrator.stop()
-    this.vibrator.setMode(
+    this.vibrate(
       next === target ? VIBRATOR_SCENE_DURATION : VIBRATOR_SCENE_SHORT_LIGHT
     )
-    this.vibrator.start()
+  },
+
+  reset() {
+    setState({ count: 0 })
+    // Two short pulses: different from the short and long count pulses.
+    this.vibrate(VIBRATOR_SCENE_NOTIFICATION)
   },
 
   render(s) {
@@ -97,6 +147,7 @@ Page({
 
   onDestroy() {
     offKey()
+    this.clearHoldTimer()
     if (this.vibrator) this.vibrator.stop()
     if (this.unsubscribe) this.unsubscribe()
   }
