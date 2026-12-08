@@ -1,0 +1,14 @@
+{
+  "name": "wird-zepp-gtr-mini",
+  "version": "1.0.0",
+  "description": "Dhikr counter for Amazfit GTR Mini",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@zeppos/device-types": "^2.0.0"
+  }
+}
