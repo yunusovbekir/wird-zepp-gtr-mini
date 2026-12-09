@@ -1,10 +1,17 @@
-App({
-  globalData: {},
-  onCreate(options) {
-    console.log('app on create invoke')
-  },
+import { BaseApp } from '@zeppos/zml/base/base-app'
+import { appPlugin } from '@zeppos/zml/2.0/module/messaging/plugin/app'
 
-  onDestroy(options) {
-    console.log('app on destroy invoke')
-  }
-})
+BaseApp.use(appPlugin)
+
+App(
+  BaseApp({
+    globalData: {},
+    onCreate() {
+      console.log('app on create invoke')
+    },
+
+    onDestroy() {
+      console.log('app on destroy invoke')
+    }
+  })
+)
