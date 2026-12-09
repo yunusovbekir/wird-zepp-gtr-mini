@@ -109,10 +109,10 @@ Page({
       })
     }
 
-    // Section 3: Settings (does nothing yet)
+    // Section 3: Settings
     y += 24
     header(y, 'Settings')
-    row(y + HEADER_H, 'Settings')
+    row(y + HEADER_H, 'Settings', () => push({ url: 'page/settings' }))
 
     // Bottom padding so the last row can scroll away from the circle edge.
     createWidget(widget.FILL_RECT, {
