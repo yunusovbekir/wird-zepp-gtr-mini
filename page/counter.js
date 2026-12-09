@@ -13,11 +13,17 @@ import {
   VIBRATOR_SCENE_DURATION,
   VIBRATOR_SCENE_NOTIFICATION
 } from '@zos/sensor'
+import { setPageBrightTime, resetPageBrightTime } from '@zos/display'
 import { getState, setState, subscribe } from '../lib/counter-state'
 import { loadCount, saveCount } from '../lib/count-storage'
 
 // How long the side button must be held to reset the count (milliseconds).
 const RESET_HOLD_MS = 3000
+
+// Keep the screen lit on this page for this long (milliseconds), so the app
+// is not closed by the system screen-off. Set to 0 to switch it off.
+// Docs: setPageBrightTime, API_LEVEL 2.0, range 1000 - 2147483000, default 10000.
+const KEEP_SCREEN_ON_MS = 10 * 60 * 1000
 
 const COLOR_DEFAULT = 0xffffff
 const COLOR_REACHED = 0x4caf50
@@ -31,6 +37,11 @@ Page({
     // Load before reading state and before subscribing, so loading never saves.
     setState({ count: loadCount() })
     const s = getState()
+
+    if (KEEP_SCREEN_ON_MS > 0) {
+      const result = setPageBrightTime({ brightTime: KEEP_SCREEN_ON_MS })
+      console.log('setPageBrightTime result', result)
+    }
 
     this.vibrator = new Vibrator()
     this.vibrator.setMode(VIBRATOR_SCENE_SHORT_LIGHT)
@@ -152,6 +163,7 @@ Page({
 
   onDestroy() {
     offKey()
+    if (KEEP_SCREEN_ON_MS > 0) resetPageBrightTime()
     this.clearHoldTimer()
     if (this.vibrator) this.vibrator.stop()
     if (this.unsubscribe) this.unsubscribe()
