@@ -1,11 +1,19 @@
 import { createWidget, widget, align, text_style } from '@zos/ui'
 import { px } from '@zos/utils'
 import { push } from '@zos/router'
+import {
+  getDhikrs,
+  getLastDhikrId,
+  setLastDhikrId,
+  debugFillSampleDhikrs
+} from '../lib/dhikr-storage'
 
-// Only the "Last dhikr" row navigates for now. No storage yet.
+// DEBUG ONLY: when true and the list is empty, fill it with 3 sample dhikrs.
+// Remove this constant and its use after task 12.
+const DEBUG_FILL_SAMPLES = true
 
-const LAST_DHIKR_PLACEHOLDER = { name: 'SubhanAllah', target: 33 }
 const EMPTY_DHIKRS_TEXT = 'No dhikrs. Add them in the Zepp app.'
+const NO_LAST_HINT = 'Open a dhikr below'
 
 const COLOR_HEADER = 0x9e9e9e
 const COLOR_ROW = 0x1e1e1e
@@ -16,6 +24,7 @@ const COLOR_ROW_PRESS = 0x383838
 const CONTENT_X = 68
 const CONTENT_W = 280
 const ROW_H = 80
+const ROW_GAP = 10
 const HEADER_H = 40
 
 function header(y, label) {
@@ -32,7 +41,7 @@ function header(y, label) {
   })
 }
 
-function row(y, label, onClick = () => {}) {
+function row(y, label, onClick = () => {}, color = 0xffffff) {
   createWidget(widget.BUTTON, {
     x: px(CONTENT_X),
     y: px(y),
@@ -43,45 +52,72 @@ function row(y, label, onClick = () => {}) {
     press_color: COLOR_ROW_PRESS,
     text: label,
     text_size: px(34),
-    color: 0xffffff,
+    color,
     click_func: onClick
   })
 }
 
+// Opening a dhikr makes it the last dhikr, then shows the counter.
+function openDhikr(d) {
+  setLastDhikrId(d.id)
+  push({
+    url: 'page/counter',
+    params: JSON.stringify({ id: d.id, name: d.name, target: d.target })
+  })
+}
+
 Page({
+  // The list page is rebuilt when coming back from the counter,
+  // so the "Last dhikr" row is read fresh each time.
   build() {
+    let dhikrs = getDhikrs()
+    if (DEBUG_FILL_SAMPLES && dhikrs.length === 0) {
+      debugFillSampleDhikrs()
+      dhikrs = getDhikrs()
+    }
+    const last = dhikrs.find((d) => d.id === getLastDhikrId())
+
     // Section 1: Last dhikr
     header(70, 'Last dhikr')
-    row(110, LAST_DHIKR_PLACEHOLDER.name, () => {
-      push({
-        url: 'page/counter',
-        params: JSON.stringify(LAST_DHIKR_PLACEHOLDER)
-      })
-    })
+    if (last) {
+      row(110, last.name, () => openDhikr(last))
+    } else {
+      row(110, NO_LAST_HINT, () => {}, COLOR_HEADER)
+    }
 
-    // Section 2: Dhikrs (empty state, the real list is empty for now)
+    // Section 2: Dhikrs
     header(214, 'Dhikrs')
-    createWidget(widget.TEXT, {
-      x: px(CONTENT_X),
-      y: px(254),
-      w: px(CONTENT_W),
-      h: px(100),
-      text: EMPTY_DHIKRS_TEXT,
-      text_size: px(28),
-      color: 0xffffff,
-      align_h: align.CENTER_H,
-      align_v: align.CENTER_V,
-      text_style: text_style.WRAP
-    })
+    let y = 254
+    if (dhikrs.length === 0) {
+      createWidget(widget.TEXT, {
+        x: px(CONTENT_X),
+        y: px(y),
+        w: px(CONTENT_W),
+        h: px(100),
+        text: EMPTY_DHIKRS_TEXT,
+        text_size: px(28),
+        color: 0xffffff,
+        align_h: align.CENTER_H,
+        align_v: align.CENTER_V,
+        text_style: text_style.WRAP
+      })
+      y += 100
+    } else {
+      dhikrs.forEach((d) => {
+        row(y, d.name, () => openDhikr(d))
+        y += ROW_H + ROW_GAP
+      })
+    }
 
-    // Section 3: Settings
-    header(378, 'Settings')
-    row(418, 'Settings')
+    // Section 3: Settings (does nothing yet)
+    y += 24
+    header(y, 'Settings')
+    row(y + HEADER_H, 'Settings')
 
     // Bottom padding so the last row can scroll away from the circle edge.
     createWidget(widget.FILL_RECT, {
       x: px(0),
-      y: px(498),
+      y: px(y + HEADER_H + ROW_H),
       w: px(416),
       h: px(80),
       color: 0x000000
