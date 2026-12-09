@@ -1,9 +1,10 @@
 import { createWidget, widget, align, text_style } from '@zos/ui'
 import { px } from '@zos/utils'
+import { push } from '@zos/router'
 
-// UI only. Rows do nothing yet. No navigation, no storage.
+// Only the "Last dhikr" row navigates for now. No storage yet.
 
-const LAST_DHIKR_PLACEHOLDER = 'SubhanAllah'
+const LAST_DHIKR_PLACEHOLDER = { name: 'SubhanAllah', target: 33 }
 const EMPTY_DHIKRS_TEXT = 'No dhikrs. Add them in the Zepp app.'
 
 const COLOR_HEADER = 0x9e9e9e
@@ -31,7 +32,7 @@ function header(y, label) {
   })
 }
 
-function row(y, label) {
+function row(y, label, onClick = () => {}) {
   createWidget(widget.BUTTON, {
     x: px(CONTENT_X),
     y: px(y),
@@ -43,7 +44,7 @@ function row(y, label) {
     text: label,
     text_size: px(34),
     color: 0xffffff,
-    click_func: () => {}
+    click_func: onClick
   })
 }
 
@@ -51,7 +52,12 @@ Page({
   build() {
     // Section 1: Last dhikr
     header(70, 'Last dhikr')
-    row(110, LAST_DHIKR_PLACEHOLDER)
+    row(110, LAST_DHIKR_PLACEHOLDER.name, () => {
+      push({
+        url: 'page/counter',
+        params: JSON.stringify(LAST_DHIKR_PLACEHOLDER)
+      })
+    })
 
     // Section 2: Dhikrs (empty state, the real list is empty for now)
     header(214, 'Dhikrs')
