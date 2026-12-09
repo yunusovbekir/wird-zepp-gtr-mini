@@ -1,16 +1,19 @@
 import { createWidget, widget, align, text_style } from '@zos/ui'
 import { px } from '@zos/utils'
-import { push } from '@zos/router'
+import { push, replace } from '@zos/router'
+import { BasePage } from '@zeppos/zml/base/base-page'
+import { pagePlugin } from '@zeppos/zml/2.0/module/messaging/plugin/page'
 import {
   getDhikrs,
   getLastDhikrId,
   setLastDhikrId,
-  debugFillSampleDhikrs
+  replaceDhikrs
 } from '../lib/dhikr-storage'
 
-// DEBUG ONLY: when true and the list is empty, fill it with 3 sample dhikrs.
-// Remove this constant and its use after task 12.
-const DEBUG_FILL_SAMPLES = true
+BasePage.use(pagePlugin)
+
+// How long to wait for the phone before giving up (milliseconds).
+const SYNC_TIMEOUT_MS = 5000
 
 const EMPTY_DHIKRS_TEXT = 'No dhikrs. Add them in the Zepp app.'
 const NO_LAST_HINT = 'Open a dhikr below'
@@ -66,15 +69,32 @@ function openDhikr(d) {
   })
 }
 
-Page({
+Page(
+  BasePage({
+  // Ask the phone for the list when the page opens. If the phone is not
+  // connected the request fails and the stored list is kept, silently.
+  onInit() {
+    this.request({ type: 'GET_DHIKRS' }, { timeout: SYNC_TIMEOUT_MS })
+      .then((data) => this.applyList(data && data.list))
+      .catch(() => {})
+  },
+
+  // The phone pushes the list when it changes (side service this.call).
+  onCall(data) {
+    if (data && data.type === 'DHIKRS') this.applyList(data.list)
+  },
+
+  // Save the received list. Reopen this page only if something changed,
+  // so the rows redraw without a loop.
+  applyList(list) {
+    if (!Array.isArray(list)) return
+    if (replaceDhikrs(list)) replace({ url: 'page/index' })
+  },
+
   // The list page is rebuilt when coming back from the counter,
   // so the "Last dhikr" row is read fresh each time.
   build() {
-    let dhikrs = getDhikrs()
-    if (DEBUG_FILL_SAMPLES && dhikrs.length === 0) {
-      debugFillSampleDhikrs()
-      dhikrs = getDhikrs()
-    }
+    const dhikrs = getDhikrs()
     const last = dhikrs.find((d) => d.id === getLastDhikrId())
 
     // Section 1: Last dhikr
@@ -123,4 +143,4 @@ Page({
       color: 0x000000
     })
   }
-})
+}))
