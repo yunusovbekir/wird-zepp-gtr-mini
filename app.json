@@ -28,7 +28,8 @@
         "page": {
           "pages": [
             "page/index",
-            "page/counter"
+            "page/counter",
+            "page/settings"
           ]
         }
       },
