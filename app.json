@@ -12,7 +12,9 @@
     "vender": "zepp",
     "description": "Dhikr counter"
   },
-  "permissions": [],
+  "permissions": [
+    "device:os.local_storage"
+  ],
   "runtime": {
     "apiVersion": {
       "compatible": "2.0.0",
