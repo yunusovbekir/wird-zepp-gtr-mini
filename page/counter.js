@@ -20,7 +20,7 @@ import {
 import { back } from '@zos/router'
 import { setPageBrightTime, resetPageBrightTime } from '@zos/display'
 import { getState, setState, subscribe } from '../lib/counter-state'
-import { loadCount, saveCount } from '../lib/count-storage'
+import { getDhikrCount, setDhikrCount } from '../lib/dhikr-storage'
 
 // How long the side button must be held to reset the count (milliseconds).
 const RESET_HOLD_MS = 3000
@@ -38,11 +38,12 @@ function countColor(s) {
 }
 
 Page({
-  // The list page passes { name, target } as a JSON string.
+  // The list page passes { id, name, target } as a JSON string.
   onInit(params) {
     try {
-      const { name, target } = JSON.parse(params)
-      const patch = {}
+      const { id, name, target } = JSON.parse(params)
+      const patch = { id: null }
+      if (typeof id === 'string' && id) patch.id = id
       if (typeof name === 'string' && name) patch.name = name
       if (Number.isInteger(target) && target > 0) patch.target = target
       setState(patch)
@@ -53,7 +54,7 @@ Page({
 
   build() {
     // Load before reading state and before subscribing, so loading never saves.
-    setState({ count: loadCount() })
+    setState({ count: this.currentId() ? getDhikrCount(this.currentId()) : 0 })
     const s = getState()
 
     if (KEEP_SCREEN_ON_MS > 0) {
@@ -152,6 +153,16 @@ Page({
     this.resetDone = false
   },
 
+  currentId() {
+    return getState().id
+  },
+
+  // Without an id (bad params) the count still works but is not saved.
+  save(count) {
+    const id = this.currentId()
+    if (id) setDhikrCount(id, count)
+  },
+
   clearHoldTimer() {
     if (this.holdTimer !== null) {
       clearTimeout(this.holdTimer)
@@ -170,7 +181,7 @@ Page({
     const { count, target } = getState()
     const next = count + 1
     setState({ count: next })
-    saveCount(next)
+    this.save(next)
     // Long pulse only on the exact press that reaches the target.
     // Counting continues past it, so later presses are short again.
     this.vibrate(
@@ -180,7 +191,7 @@ Page({
 
   reset() {
     setState({ count: 0 })
-    saveCount(0)
+    this.save(0)
     // Two short pulses: different from the short and long count pulses.
     this.vibrate(VIBRATOR_SCENE_NOTIFICATION)
   },
