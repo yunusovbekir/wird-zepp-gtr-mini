@@ -27,8 +27,8 @@
       "module": {
         "page": {
           "pages": [
-            "page/counter",
-            "page/index"
+            "page/index",
+            "page/counter"
           ]
         }
       },
