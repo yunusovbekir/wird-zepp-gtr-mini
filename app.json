@@ -25,6 +25,9 @@
   "targets": {
     "416x416-amazfit-gtr-mini": {
       "module": {
+        "setting": {
+          "path": "setting/index"
+        },
         "page": {
           "pages": [
             "page/index",
