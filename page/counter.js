@@ -3,6 +3,10 @@ import { px } from '@zos/utils'
 import {
   onKey,
   offKey,
+  onGesture,
+  offGesture,
+  GESTURE_LEFT,
+  GESTURE_RIGHT,
   KEY_SELECT,
   KEY_EVENT_PRESS,
   KEY_EVENT_RELEASE
@@ -13,6 +17,7 @@ import {
   VIBRATOR_SCENE_DURATION,
   VIBRATOR_SCENE_NOTIFICATION
 } from '@zos/sensor'
+import { back } from '@zos/router'
 import { setPageBrightTime, resetPageBrightTime } from '@zos/display'
 import { getState, setState, subscribe } from '../lib/counter-state'
 import { loadCount, saveCount } from '../lib/count-storage'
@@ -33,6 +38,19 @@ function countColor(s) {
 }
 
 Page({
+  // The list page passes { name, target } as a JSON string.
+  onInit(params) {
+    try {
+      const { name, target } = JSON.parse(params)
+      const patch = {}
+      if (typeof name === 'string' && name) patch.name = name
+      if (Number.isInteger(target) && target > 0) patch.target = target
+      setState(patch)
+    } catch (e) {
+      // No or bad params: keep the default name and target.
+    }
+  },
+
   build() {
     // Load before reading state and before subscribing, so loading never saves.
     setState({ count: loadCount() })
@@ -89,6 +107,19 @@ Page({
     // Screen taps are not handled anywhere, so they never change the count.
     // The hold is built from PRESS + RELEASE and a timer, because the docs
     // give no fixed time for KEY_EVENT_LONG_PRESS.
+    // Swipe left or right goes back to the list. The docs do not say what
+    // the system does on swipe, so this is explicit. Returning true skips
+    // the default, so it cannot go back twice.
+    onGesture({
+      callback: (event) => {
+        if (event === GESTURE_LEFT || event === GESTURE_RIGHT) {
+          back()
+          return true
+        }
+        return false
+      }
+    })
+
     this.holdTimer = null
     this.resetDone = false
     onKey({
@@ -163,6 +194,7 @@ Page({
 
   onDestroy() {
     offKey()
+    offGesture()
     if (KEEP_SCREEN_ON_MS > 0) resetPageBrightTime()
     this.clearHoldTimer()
     if (this.vibrator) this.vibrator.stop()
