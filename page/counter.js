@@ -14,6 +14,7 @@ import {
   VIBRATOR_SCENE_NOTIFICATION
 } from '@zos/sensor'
 import { getState, setState, subscribe } from '../lib/counter-state'
+import { loadCount, saveCount } from '../lib/count-storage'
 
 // How long the side button must be held to reset the count (milliseconds).
 const RESET_HOLD_MS = 3000
@@ -27,6 +28,8 @@ function countColor(s) {
 
 Page({
   build() {
+    // Load before reading state and before subscribing, so loading never saves.
+    setState({ count: loadCount() })
     const s = getState()
 
     this.vibrator = new Vibrator()
@@ -125,6 +128,7 @@ Page({
     const { count, target } = getState()
     const next = count + 1
     setState({ count: next })
+    saveCount(next)
     // Long pulse only on the exact press that reaches the target.
     // Counting continues past it, so later presses are short again.
     this.vibrate(
@@ -134,6 +138,7 @@ Page({
 
   reset() {
     setState({ count: 0 })
+    saveCount(0)
     // Two short pulses: different from the short and long count pulses.
     this.vibrate(VIBRATOR_SCENE_NOTIFICATION)
   },
