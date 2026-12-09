@@ -26,16 +26,27 @@ A dhikr counter for the Amazfit GTR Mini (Zepp OS 2.0, API_LEVEL 2.0, round 416x
 
 Dhikr shape: `{ id, name, target }`, target is a whole number from 1 to 9999.
 
-## Run
+## Local development
 
 ```
 npm i -g @zeppos/zeus-cli
 npm install
 npm i @zeppos/zml@0.0.22 --save-exact   # if not already in package.json
+zeus login                              # once, with your Zepp account
 zeus preview
 ```
 
-Scan the QR code with the Zepp app in Developer Mode (Profile, Settings, About, tap the Zepp icon 7 times, then use Scan).
+`zeus preview` builds the app and shows a QR code. On your phone, turn on Developer Mode in the Zepp app (Profile, Settings, About, tap the Zepp icon 7 times), then use Scan to install the app on the watch. Run it again after each change. The phone settings page and the sync need the real phone and watch, so test them there.
+
+## Deployment
+
+```
+zeus build
+```
+
+This creates the installable package in `dist/` (`.zab`). To release it, upload the package in the Zepp developer console (https://console.zepp.com) and submit it for review. Before a release, check `app.json`: bump `version.code` and `version.name`, and add the `gtr-mini` / 250 platform next to `gtr-mini-w` / 251 if the app should install on both models.
+
+The commands above come from the Zeus CLI and the Zepp developer docs and were not run here. Check `zeus --help` if one differs.
 
 ## Not confirmed on a device
 
