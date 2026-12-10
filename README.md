@@ -4,7 +4,7 @@ A dhikr counter for the Amazfit GTR Mini (Zepp OS 2.0, API_LEVEL 2.0, round 416x
 
 ## Supported devices
 
-**Amazfit GTR Mini only** (deviceSource 250 and 251). I don't have other watches, so the app is not built or tested for any other model.
+**Amazfit GTR Mini only** (deviceSource 251; Zeus does not recognise 250, so it is left out). I don't have other watches, so the app is not built or tested for any other model.
 
 ## How it works
 
