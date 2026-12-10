@@ -10,8 +10,7 @@ const MAX_NAME_LENGTH = 30
 const MIN_TARGET = 1
 const MAX_TARGET = 9999
 
-// Form draft lives in memory. TextInput onChange only updates it, so typing
-// does not re-render the page and steal focus.
+// Form draft lives in memory until Add / Save is pressed.
 let draft = { editingId: null, name: '', target: '', error: '' }
 
 function readList(storage) {
@@ -59,9 +58,10 @@ const COLOR_ACCENT = '#1976d2'
 const COLOR_DANGER = '#c62828'
 
 const STYLE_PAGE = { padding: '16px', maxWidth: '640px', margin: '0 auto' }
-const STYLE_TITLE = { fontSize: '26px', fontWeight: '700', color: COLOR_TEXT }
-const STYLE_SUBTITLE = { fontSize: '14px', color: COLOR_MUTED, marginTop: '4px' }
+const STYLE_TITLE = { display: 'block', fontSize: '26px', fontWeight: '700', color: COLOR_TEXT }
+const STYLE_SUBTITLE = { display: 'block', fontSize: '14px', color: COLOR_MUTED, marginTop: '4px' }
 const STYLE_SECTION_TITLE = {
+  display: 'block',
   fontSize: '13px',
   fontWeight: '600',
   color: COLOR_MUTED,
@@ -81,8 +81,8 @@ const STYLE_ROW = {
   alignItems: 'center',
   justifyContent: 'space-between'
 }
-const STYLE_NAME = { fontSize: '17px', fontWeight: '600', color: COLOR_TEXT }
-const STYLE_TARGET = { fontSize: '14px', color: COLOR_MUTED, marginTop: '2px' }
+const STYLE_NAME = { display: 'block', fontSize: '17px', fontWeight: '600', color: COLOR_TEXT }
+const STYLE_TARGET = { display: 'block', fontSize: '14px', color: COLOR_MUTED, marginTop: '2px' }
 const STYLE_ACTIONS = { display: 'flex' }
 const STYLE_BTN = { borderRadius: '20px', marginLeft: '8px', fontSize: '14px' }
 const STYLE_BTN_DANGER = {
@@ -91,18 +91,28 @@ const STYLE_BTN_DANGER = {
   color: COLOR_DANGER
 }
 const STYLE_BTN_PRIMARY = {
-  borderRadius: '24px',
-  marginTop: '12px',
+  display: 'block',
+  width: '100%',
+  height: '48px',
+  borderRadius: '12px',
+  marginTop: '16px',
   fontSize: '16px',
+  fontWeight: '600',
   background: COLOR_ACCENT,
   color: '#ffffff'
 }
 const STYLE_BTN_CANCEL = {
-  borderRadius: '24px',
+  display: 'block',
+  width: '100%',
+  height: '48px',
+  borderRadius: '12px',
   marginTop: '8px',
-  fontSize: '16px'
+  fontSize: '16px',
+  background: '#eef1f4',
+  color: COLOR_TEXT
 }
 const STYLE_ERROR = {
+  display: 'block',
   fontSize: '14px',
   fontWeight: '600',
   color: COLOR_DANGER,
@@ -113,11 +123,55 @@ const STYLE_ERROR = {
 }
 const STYLE_EMPTY = {
   ...STYLE_CARD,
+  display: 'block',
   textAlign: 'center',
   color: COLOR_MUTED,
   fontSize: '15px'
 }
-const STYLE_LABEL = { fontSize: '14px', color: COLOR_MUTED }
+// Each input sits in its own bordered box so it reads as a field.
+const STYLE_FIELD = {
+  border: '1px solid #c9d1da',
+  borderRadius: '12px',
+  background: '#f7f9fb',
+  padding: '10px 14px',
+  marginBottom: '12px'
+}
+const STYLE_LABEL = {
+  display: 'block',
+  fontSize: '12px',
+  fontWeight: '600',
+  color: COLOR_MUTED,
+  textTransform: 'uppercase',
+  letterSpacing: '0.04em'
+}
+const STYLE_VALUE = {
+  display: 'block',
+  fontSize: '17px',
+  color: COLOR_TEXT,
+  minHeight: '24px',
+  marginTop: '4px'
+}
+const STYLE_PLACEHOLDER = { ...STYLE_VALUE, color: '#9aa5b1' }
+
+// Tapping a TextInput opens the Zepp app's own input popup. The tappable
+// part is its label, so the label shows the current value (or a hint).
+function field(storage, { caption, hint, key }) {
+  const value = draft[key]
+  return View({ style: STYLE_FIELD }, [
+    Text({ style: STYLE_LABEL }, caption),
+    TextInput({
+      label: value || hint,
+      labelStyle: value ? STYLE_VALUE : STYLE_PLACEHOLDER,
+      subStyle: { display: 'none' },
+      value,
+      onChange: (next) => {
+        draft[key] = next
+        draft.error = ''
+        rerender(storage) // redraw so the new value shows in the field
+      }
+    })
+  ])
+}
 
 function clearDraft() {
   draft = { editingId: null, name: '', target: '', error: '' }
@@ -165,23 +219,11 @@ AppSettingsPage({
     )
 
     const form = View({ style: STYLE_CARD }, [
-      TextInput({
-        label: 'Name',
-        labelStyle: STYLE_LABEL,
-        placeholder: 'e.g. SubhanAllah',
-        value: draft.name,
-        onChange: (value) => {
-          draft.name = value
-        }
-      }),
-      TextInput({
-        label: 'Target (1-9999)',
-        labelStyle: STYLE_LABEL,
-        placeholder: '33',
-        value: draft.target,
-        onChange: (value) => {
-          draft.target = value
-        }
+      field(storage, { caption: 'Name', hint: 'Tap to enter a name', key: 'name' }),
+      field(storage, {
+        caption: 'Target (1-9999)',
+        hint: 'Tap to enter a number',
+        key: 'target'
       }),
       draft.error ? Text({ style: STYLE_ERROR }, draft.error) : null,
       Button({
