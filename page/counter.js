@@ -7,7 +7,7 @@ import {
   offGesture,
   GESTURE_LEFT,
   GESTURE_RIGHT,
-  KEY_SELECT,
+  KEY_HOME,
   KEY_EVENT_PRESS,
   KEY_EVENT_RELEASE
 } from '@zos/interaction'
@@ -21,6 +21,9 @@ import { back } from '@zos/router'
 import { setPageBrightTime, resetPageBrightTime } from '@zos/display'
 import { getState, setState, subscribe } from '../lib/counter-state'
 import { getDhikrCount, setDhikrCount } from '../lib/dhikr-storage'
+
+// Set to true to log every key event (key code and event) to the console.
+const DEBUG_KEYS = false
 
 // How long the side button must be held to reset the count (milliseconds).
 const RESET_HOLD_MS = 3000
@@ -104,7 +107,7 @@ Page({
 
     this.unsubscribe = subscribe((next) => this.render(next))
 
-    // Only the side button counts. Returning true skips the system default.
+    // Only the side button (KEY_HOME) counts. Returning true skips the system default.
     // Screen taps are not handled anywhere, so they never change the count.
     // The hold is built from PRESS + RELEASE and a timer, because the docs
     // give no fixed time for KEY_EVENT_LONG_PRESS.
@@ -125,7 +128,9 @@ Page({
     this.resetDone = false
     onKey({
       callback: (key, keyEvent) => {
-        if (key !== KEY_SELECT) return false
+        if (DEBUG_KEYS) console.log('key', key, 'event', keyEvent)
+        // The GTR Mini has one physical key, and the docs name it KEY_HOME.
+        if (key !== KEY_HOME) return false
         if (keyEvent === KEY_EVENT_PRESS) {
           this.onButtonDown()
         } else if (keyEvent === KEY_EVENT_RELEASE) {
