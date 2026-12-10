@@ -2,6 +2,10 @@
 
 A dhikr counter for the Amazfit GTR Mini (Zepp OS 2.0, API_LEVEL 2.0, round 416x416, one side button). English UI, works offline.
 
+## Supported devices
+
+**Amazfit GTR Mini only** (deviceSource 250 and 251). I don't have other watches, so the app is not built or tested for any other model.
+
 ## How it works
 
 - The list screen shows the last dhikr, your dhikrs and Settings.
@@ -31,7 +35,6 @@ Dhikr shape: `{ id, name, target }`, target is a whole number from 1 to 9999.
 ```
 npm i -g @zeppos/zeus-cli
 npm install
-npm i @zeppos/zml@0.0.22 --save-exact   # if not already in package.json
 zeus login                              # once, with your Zepp account
 zeus preview
 ```
@@ -42,9 +45,10 @@ zeus preview
 
 ```
 zeus build
+zeus prune --ip   # removes intermediate products, so the package isn't rebuilt for other watches
 ```
 
-This creates the installable package in `dist/` (`.zab`). To release it, upload the package in the Zepp developer console (https://console.zepp.com) and submit it for review. Before a release, check `app.json`: bump `version.code` and `version.name`, and add the `gtr-mini` / 250 platform next to `gtr-mini-w` / 251 if the app should install on both models.
+This creates the installable package in `dist/` (`.zab`). To release it, upload the package in the Zepp developer console (https://console.zepp.com) and submit it for review. Before a release, bump `version.code` and `version.name` in `app.json`.
 
 The commands above come from the Zeus CLI and the Zepp developer docs and were not run here. Check `zeus --help` if one differs.
 
@@ -53,3 +57,7 @@ The commands above come from the Zeus CLI and the Zepp developer docs and were n
 - The side button reaches the app instead of the system.
 - Counting works with the screen off (`KEEP_SCREEN_ON_MS` in `page/counter.js` keeps the screen lit, set it to 0 to disable).
 - Phone-to-watch sync (ZML 2.0 plugins) and the phone settings page.
+
+## Contributing
+
+Anyone is welcome to contribute: open an issue or a pull request. Support for other models is especially welcome if you own one and can test on it. Please say in the PR which watch you tested on.
