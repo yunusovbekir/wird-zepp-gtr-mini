@@ -40,7 +40,6 @@
         }
       },
       "platforms": [
-        { "name": "gtr-mini", "deviceSource": 250 },
         { "name": "gtr-mini-w", "deviceSource": 251 }
       ],
       "designWidth": 416
