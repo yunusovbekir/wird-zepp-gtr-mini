@@ -129,8 +129,10 @@ Page(
       })
     }
 
-    // Section 3: Settings
+    // Section 3: Statistics and settings
     y += 24
+    row(y, 'Statistics', () => push({ url: 'page/stats' }))
+    y += ROW_H + 24
     header(y, 'Settings')
     row(y + HEADER_H, 'Settings', () => push({ url: 'page/settings' }))
 

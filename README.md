@@ -10,9 +10,11 @@ A dhikr counter for the Amazfit GTR Mini (Zepp OS 2.0, API_LEVEL 2.0, round 416x
 
 - The list screen shows the last dhikr, your dhikrs and Settings.
 - Open a dhikr to get the counter. Only the **side button** counts (screen taps do nothing).
-- Short press: +1 with a short vibration. Reaching the target gives a long vibration. Hold for 3 seconds to reset (two short pulses).
+- Short press: +1 with a short vibration. Reaching the target completes a round: a long vibration, and the count turns green. The next press starts again at 1. "Today N" on the counter is the number of rounds of that dhikr completed today. Hold for 3 seconds to reset (two short pulses).
 - Counts are saved per dhikr and survive closing the app.
 - Swipe left or right to go back.
+- Every button press is also logged for **statistics**. Tap "Statistics" on the list screen. Scroll down to go from completed rounds to the total number of dhikr. Both show numbers by day (last 7), week (last 6, starting Monday) and month (last 6), a breakdown per dhikr, and all-time numbers; the total part also shows streaks. Tap a bar to see that period. Resetting a counter or deleting a dhikr keeps its history.
+- Erase the statistics in Settings on the watch (two taps). Daily details older than 400 days are removed; streaks and the all-time total stay.
 - Add, edit and delete dhikrs in the **Zepp phone app** (the app's settings page). The list syncs to the watch when the app opens, and when it changes on the phone. If the phone is not connected, the watch keeps its stored list.
 
 ## Structure
@@ -21,7 +23,10 @@ A dhikr counter for the Amazfit GTR Mini (Zepp OS 2.0, API_LEVEL 2.0, round 416x
 |------|--------------|
 | `page/index.js` | List screen, asks the phone for the dhikr list |
 | `page/counter.js` | Counter screen, side button, vibration, reset |
-| `page/settings.js` | Placeholder settings screen on the watch |
+| `page/settings.js` | Settings screen on the watch: reset statistics |
+| `page/stats.js` | Statistics screen |
+| `lib/stats.js` | Day, week and month grouping |
+| `lib/stats-storage.js` | Statistics log in local storage |
 | `lib/counter-state.js` | Small observable state for the counter |
 | `lib/dhikr-storage.js` | Dhikr list, last dhikr and per-dhikr counts in local storage |
 | `lib/settings-storage.js` | `getSetting` / `setSetting` helper (no real settings yet) |
