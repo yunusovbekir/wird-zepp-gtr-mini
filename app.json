@@ -35,6 +35,7 @@
           "pages": [
             "page/index",
             "page/counter",
+            "page/stats",
             "page/settings"
           ]
         }
